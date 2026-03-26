@@ -351,7 +351,7 @@ class ArchiveManager:
             try:
                 from letta.helpers.tpuf_client import TurbopufferClient
 
-                tpuf_client = TurbopufferClient()
+                tpuf_client = TurbopufferClient(embedding_config=archive.embedding_config)
 
                 # Insert to Turbopuffer with the same ID as SQL, reusing existing embedding
                 await tpuf_client.insert_archival_memories(
@@ -442,7 +442,7 @@ class ArchiveManager:
             try:
                 from letta.helpers.tpuf_client import TurbopufferClient
 
-                tpuf_client = TurbopufferClient()
+                tpuf_client = TurbopufferClient(embedding_config=archive.embedding_config)
                 await tpuf_client.insert_archival_memories(
                     archive_id=archive.id,
                     text_chunks=[passage.text for passage in created_passages],

@@ -22,7 +22,7 @@ class TurbopufferEmbedder(BaseEmbedder):
         self.vector_db_type = VectorDBProvider.TPUF
         # use the default embedding config from TurbopufferClient if not provided
         self.embedding_config = embedding_config or TurbopufferClient.default_embedding_config
-        self.tpuf_client = TurbopufferClient()
+        self.tpuf_client = TurbopufferClient(embedding_config=self.embedding_config)
 
     @trace_method
     async def generate_embedded_passages(self, file_id: str, source_id: str, chunks: List[str], actor: User) -> List[Passage]:

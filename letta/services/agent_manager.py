@@ -2413,7 +2413,7 @@ class AgentManager:
                     from letta.helpers.tpuf_client import TurbopufferClient
 
                     # Query Turbopuffer - use hybrid search when text is available
-                    tpuf_client = TurbopufferClient()
+                    tpuf_client = TurbopufferClient(embedding_config=archive.embedding_config)
                     # use hybrid search to combine vector and full-text search
                     passages_with_scores = await tpuf_client.query_passages(
                         archive_id=target_archive_id,
