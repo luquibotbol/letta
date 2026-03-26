@@ -231,10 +231,11 @@ class TurbopufferClient:
         embedding_chunk_size=DEFAULT_EMBEDDING_CHUNK_SIZE,
     )
 
-    def __init__(self, api_key: str | None = None, region: str | None = None):
+    def __init__(self, api_key: str | None = None, region: str | None = None, embedding_config: Optional[EmbeddingConfig] = None):
         """Initialize Turbopuffer client."""
         self.api_key = api_key or settings.tpuf_api_key
         self.region = region or settings.tpuf_region
+        self.embedding_config = embedding_config or self.embedding_config
 
         from letta.services.agent_manager import AgentManager
         from letta.services.archive_manager import ArchiveManager
@@ -266,10 +267,10 @@ class TurbopufferClient:
             return []
 
         embedding_client = LLMClient.create(
-            provider_type=self.default_embedding_config.embedding_endpoint_type,
+            provider_type=self.embedding_config.embedding_endpoint_type,
             actor=actor,
         )
-        embeddings = await embedding_client.request_embeddings(filtered_texts, self.default_embedding_config)
+        embeddings = await embedding_client.request_embeddings(filtered_texts, self.embedding_config)
         return embeddings
 
     @trace_method
@@ -499,13 +500,13 @@ class TurbopufferClient:
             # check if first non-empty embedding has correct dimensions
             filtered_indices = [i for i, _ in filtered_chunks]
             sample_embedding = embeddings[filtered_indices[0]] if filtered_indices else None
-            if sample_embedding is not None and len(sample_embedding) == self.default_embedding_config.embedding_dim:
+            if sample_embedding is not None and len(sample_embedding) == self.embedding_config.embedding_dim:
                 use_provided_embeddings = True
                 filtered_embeddings = [embeddings[i] for i, _ in filtered_chunks]
             else:
                 logger.debug(
                     f"Embedding dimension mismatch (got {len(sample_embedding) if sample_embedding else 'None'}, "
-                    f"expected {self.default_embedding_config.embedding_dim}), regenerating embeddings"
+                    f"expected {self.embedding_config.embedding_dim}), regenerating embeddings"
                 )
 
         if not use_provided_embeddings:
@@ -563,7 +564,7 @@ class TurbopufferClient:
                 metadata_={},
                 tags=tags or [],  # Include tags in the passage
                 embedding=embedding,
-                embedding_config=self.default_embedding_config,  # Will be set by caller if needed
+                embedding_config=self.embedding_config,  # Will be set by caller if needed
             )
             passages.append(passage)
 
@@ -1427,7 +1428,7 @@ class TurbopufferClient:
                 tags=passage_tags,  # Set the actual tags from the passage
                 # Set required fields to empty/default values since we don't store embeddings
                 embedding=[],  # Empty embedding since we don't return it from Turbopuffer
-                embedding_config=self.default_embedding_config,  # No embedding config needed for retrieved passages
+                embedding_config=self.embedding_config,  # No embedding config needed for retrieved passages
             )
 
             # handle score based on search type
@@ -1716,7 +1717,7 @@ class TurbopufferClient:
                 file_id=file_id,
                 source_id=source_id,
                 embedding=embedding,
-                embedding_config=self.default_embedding_config,
+                embedding_config=self.embedding_config,
                 organization_id=actor.organization_id,
             )
             passages.append(passage)
@@ -1888,7 +1889,7 @@ class TurbopufferClient:
                 tags=[],
                 # set required fields to empty/default values since we don't store embeddings
                 embedding=[],  # empty embedding since we don't return it from Turbopuffer
-                embedding_config=self.default_embedding_config,
+                embedding_config=self.embedding_config,
             )
 
             # handle score based on search type

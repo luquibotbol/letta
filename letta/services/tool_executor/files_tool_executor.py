@@ -615,7 +615,7 @@ class LettaFileToolExecutor(ToolExecutor):
         try:
             from letta.helpers.tpuf_client import TurbopufferClient
 
-            tpuf_client = TurbopufferClient()
+            tpuf_client = TurbopufferClient(embedding_config=agent_state.embedding_config)
 
             # Query Turbopuffer for all sources at once
             search_results = await tpuf_client.query_file_passages(
